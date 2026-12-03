@@ -128,6 +128,22 @@ button.chinh{width:100%;background:var(--nhan);border-color:var(--nhan);color:#f
     });
     return;
   }
+  if (p.b) {                            // QR bản phối nhiều dòng (link ngắn): bảng KT / SL nằm trên web (mã hoá)
+    $("ma").textContent = giai(p.h);
+    $("gui").disabled = true;
+    taiNhom(p.b).then(function (nd) {
+      $("gui").disabled = false;
+      chay(nd.q, nd.t, "", nd.r.map(function (x) { return { id: x[0], kt: String(x[1]), sl: so(x[2]), gc: x[3] || "" }; }));
+    }).catch(function (e) {
+      if (e.message === "CHUA_CO")
+        bao("Chưa có bảng của bản phối này trên web. Bản phối mới xuất thì chờ khoảng 5-10 phút rồi quét lại.");
+      else if (/khoá/.test(e.message))
+        bao("Không mở được dữ liệu (QR không khớp). Hãy quét lại QR trên bản phối.");
+      else
+        bao("Không tải được bảng bản phối (" + e.message + "). Kiểm tra mạng rồi tải lại trang.");
+    });
+    return;
+  }
   chay(giai(p.q), giai(p.t), giai(p.o), (p.r || "").split("!").filter(Boolean).map(function (x) {
     var c = x.split("*");
     return { id: giai(c[0]), kt: giai(c[1]), sl: so(giai(c[2])), gc: giai(c[3]) };
