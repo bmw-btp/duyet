@@ -133,14 +133,14 @@ button.chinh{width:100%;background:var(--nhan);border-color:var(--nhan);color:#f
     $("gui").disabled = true;
     taiNhom(p.b).then(function (nd) {
       $("gui").disabled = false;
-      chay(nd.q, nd.t, "", nd.r.map(function (x) { return { id: x[0], kt: String(x[1]), sl: so(x[2]), gc: x[3] || "" }; }));
+      chay(nd.q, nd.t, nd.o || "", nd.r.map(function (x) { return { id: x[0], kt: String(x[1]), sl: so(x[2]), gc: x[3] || "" }; }));
     }).catch(function (e) {
       if (e.message === "CHUA_CO")
-        bao("Chưa có bảng của bản phối này trên web. Bản phối mới xuất thì chờ khoảng 5-10 phút rồi quét lại.");
+        bao("Chưa có bảng của mã QR này trên web. Bản phối / phiếu mới xuất, mới in thì chờ khoảng 5-10 phút rồi quét lại.");
       else if (/khoá/.test(e.message))
-        bao("Không mở được dữ liệu (QR không khớp). Hãy quét lại QR trên bản phối.");
+        bao("Không mở được dữ liệu (QR không khớp). Hãy quét lại mã QR.");
       else
-        bao("Không tải được bảng bản phối (" + e.message + "). Kiểm tra mạng rồi tải lại trang.");
+        bao("Không tải được bảng (" + e.message + "). Kiểm tra mạng rồi tải lại trang.");
     });
     return;
   }
@@ -290,6 +290,11 @@ button.chinh{width:100%;background:var(--nhan);border-color:var(--nhan);color:#f
     var ghi = (phieu ? "[CT " : "[CAT ") + ct.join(";") + "]";
     var them = $("ghi").value.replace(/\s+/g, " ").trim();
     if (them) ghi += " " + them;
+    if (ghi.length > 3900) {            // ô GHI CHÚ của Form tối đa 4.000 ký tự (bản phối nhiều trăm dòng KT)
+      bao("Báo quá nhiều dòng trong 1 lần (" + ct.length + " dòng). Hãy báo khoảng " +
+          Math.floor(ct.length * 3900 / ghi.length) + " dòng mỗi lần, gửi Form xong quét lại QR báo tiếp.");
+      return;
+    }
     var e = encodeURIComponent;
     location.href = form + (form.indexOf("?") < 0 ? "?" : "&") +
       Q_MAQR + "=" + e(maQr) + "&" + Q_MABTP + "=" + e(ten) + "&" + Q_TEN + "=" + e(tenNv) +
