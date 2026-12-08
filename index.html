@@ -7,7 +7,7 @@
 <title>Báo cáo cắt</title>
 <!--
   TRANG BÁO CÁO (BM Windows - MACHINING.py) - dùng chung cho:
-    - QR trên bản phối PDF của tổ CẮT (không có tham số o):
+    - QR trên bảng phối PDF của tổ CẮT (không có tham số o):
         #q=<MÃ QR>&t=<PROFILE MÀU>&r=<id>*<KT>*<SL>*<GHI CHÚ A-B>!...
     - QR trên PHIẾU BÀN GIAO của tổ DẬP / KHOAN / CNC / BÀN GIAO (o = tên tổ, cột 4 = MÃ GIA CÔNG):
         #q=<MÃ QR>&t=<PROFILE>&o=<TỔ>&r=<id>*<KT>*<SL>*<MÃ GC>!...   (cột: # | MÃ GC | SL | KT | XONG | SL VỪA XONG)
@@ -128,7 +128,7 @@ button.chinh{width:100%;background:var(--nhan);border-color:var(--nhan);color:#f
     });
     return;
   }
-  if (p.b) {                            // QR bản phối nhiều dòng (link ngắn): bảng KT / SL nằm trên web (mã hoá)
+  if (p.b) {                            // QR bảng phối nhiều dòng (link ngắn): bảng KT / SL nằm trên web (mã hoá)
     $("ma").textContent = giai(p.h);
     $("gui").disabled = true;
     taiNhom(p.b).then(function (nd) {
@@ -136,7 +136,7 @@ button.chinh{width:100%;background:var(--nhan);border-color:var(--nhan);color:#f
       chay(nd.q, nd.t, nd.o || "", nd.r.map(function (x) { return { id: x[0], kt: String(x[1]), sl: so(x[2]), gc: x[3] || "" }; }));
     }).catch(function (e) {
       if (e.message === "CHUA_CO")
-        bao("Chưa có bảng của mã QR này trên web. Bản phối / phiếu mới xuất, mới in thì chờ khoảng 5-10 phút rồi quét lại.");
+        bao("Chưa có bảng của mã QR này trên web. Bảng phối / phiếu mới xuất, mới in thì chờ khoảng 5-10 phút rồi quét lại.");
       else if (/khoá/.test(e.message))
         bao("Không mở được dữ liệu (QR không khớp). Hãy quét lại mã QR.");
       else
@@ -194,7 +194,7 @@ button.chinh{width:100%;background:var(--nhan);border-color:var(--nhan);color:#f
 
   function chay(maQr, ten, to, dong, nhom) {
   var form = FORM;
-  var phieu = !!to;                     // QR phiếu bàn giao (DẬP / KHOAN / CNC / BÀN GIAO), không có o = bản phối tổ CẮT
+  var phieu = !!to;                     // QR phiếu bàn giao (DẬP / KHOAN / CNC / BÀN GIAO), không có o = bảng phối tổ CẮT
   $("ten").textContent = ten || "BÁO CÁO CẮT";
   $("ma").textContent = maQr;
   document.title = (phieu ? "Báo cáo " + to.toLowerCase() + " " : "Báo cáo cắt ") + (ten || "");
@@ -218,7 +218,7 @@ button.chinh{width:100%;background:var(--nhan);border-color:var(--nhan);color:#f
   }
   if (!maQr || !dong.length) {
     bao(phieu ? "Link không có dữ liệu phiếu. Hãy quét lại mã QR trên phiếu bàn giao."
-              : "Link không có dữ liệu bản phối. Hãy quét lại mã QR trên bản phối.");
+              : "Link không có dữ liệu bảng phối. Hãy quét lại mã QR trên bảng phối.");
     $("gui").disabled = true;
     return;
   }
@@ -290,7 +290,7 @@ button.chinh{width:100%;background:var(--nhan);border-color:var(--nhan);color:#f
     var ghi = (phieu ? "[CT " : "[CAT ") + ct.join(";") + "]";
     var them = $("ghi").value.replace(/\s+/g, " ").trim();
     if (them) ghi += " " + them;
-    if (ghi.length > 3900) {            // ô GHI CHÚ của Form tối đa 4.000 ký tự (bản phối nhiều trăm dòng KT)
+    if (ghi.length > 3900) {            // ô GHI CHÚ của Form tối đa 4.000 ký tự (bảng phối nhiều trăm dòng KT)
       bao("Báo quá nhiều dòng trong 1 lần (" + ct.length + " dòng). Hãy báo khoảng " +
           Math.floor(ct.length * 3900 / ghi.length) + " dòng mỗi lần, gửi Form xong quét lại QR báo tiếp.");
       return;
