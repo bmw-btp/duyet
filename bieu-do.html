@@ -11,6 +11,8 @@
   Khoá cố định = HMAC(bí mật chung, "BIEUDO|TAT CA")[:16] -> QR in 1 lần dùng mãi. Dữ liệu d/<sha256("ID|"+khoá)[:20]>.json
   (MACHINING.py --dang-trang-duyet đẩy cùng lịch 5 phút), mã hoá giống trang DUYỆT (duyet.html).
   Cách tính giống biểu đồ tab THEO DÕI HSGC: % = SL đã duyệt (chặn ở SL cần) / SL cần; phần chờ duyệt màu vàng.
+  MÃ CHƯA XONG (25/12/2026): bấm 1 thanh -> tải d/<...>.json theo khoá h.ct (chỉ có trong dữ liệu biểu đồ) = các dòng chưa đủ
+  SL của hồ sơ đó, gom theo profile + màu. Hồ sơ xong 100% không có ct.
   QR DUYỆT TỔ (25/11/2026): bieu-do.html#k=<khoá biểu đồ>&to=<TỔ>&d=<khoá tổ> -> dưới biểu đồ thêm phần CHỜ DUYỆT của tổ
   (mọi dự án A→Z / đợt). Nhập PIN tổ trưởng: Kp = PBKDF2-SHA256(PIN, muối = khoá tổ, 20000 vòng, 16 byte); dữ liệu
   d/<sha256("ID|"+Kp)[:20]>.json mã hoá bằng Kp (sai PIN = không có file). DUYỆT -> Form NHẬN / DUYỆT HỒ SƠ điền sẵn
@@ -52,6 +54,29 @@ main{padding:12px 16px 40px;max-width:760px;margin:0 auto}
 .trong{background:var(--the);border:1px solid var(--vien);border-radius:10px;padding:14px;color:var(--phu)}
 .dong .to{white-space:nowrap}
 @media (max-width:380px){.dong{grid-template-columns:54px 84px 1fr 38px;padding:6px 8px}}
+/* ---- MÃ CHƯA XONG của 1 hồ sơ (bấm thanh, 25/12/2026) ---- */
+#toi_duyet[hidden]{display:none}
+.dong.bam{cursor:pointer}
+.dong{grid-template-columns:58px 100px 1fr 42px}
+.dong .to{font-size:12px}
+@media (max-width:380px){.dong{grid-template-columns:54px 96px 1fr 38px}}
+.dong.bam .to::after{content:" ▾";color:var(--nhan);font-weight:700}
+.dong.bam.mo .to::after{content:" ▴"}
+.dong.mo{background:var(--le)}
+.ct{border-top:1px solid var(--vien);border-left:4px solid var(--nhan);padding:8px 0 4px;font-size:13px}
+.ct .tom{padding:0 10px 6px;font-weight:700}
+.ct .tom span{display:block;font-weight:400;font-size:12px;color:var(--phu)}
+.ct details{border-top:1px solid var(--vien)}
+.ct summary{padding:9px 10px;cursor:pointer;font-weight:700;overflow-wrap:anywhere}
+.ct summary span{font-weight:400;color:var(--phu)}
+.ct table{width:100%;border-collapse:collapse}
+.ct th{font-size:11px;color:var(--phu);padding:3px;border-top:1px solid var(--vien)}
+.ct td{padding:5px 3px;text-align:center;border-top:1px solid var(--vien)}
+.ct .m{text-align:left;padding-left:10px;overflow-wrap:anywhere}
+.ct td.m{font-weight:600}
+.ct td.con{font-weight:700;color:var(--loi)}
+.ct tr.du td.con{color:var(--phu)}
+.ct .nut{display:block;margin:8px auto;font-size:13px;padding:8px 14px}
 /* ---- CHỜ DUYỆT của tổ (QR DUYỆT TỔ, 25/11/2026) ---- */
 #toi_duyet{display:block;width:100%;margin:0 0 12px;font:inherit;font-weight:700;font-size:14px;padding:10px;border-radius:10px;
   border:1px solid var(--nhan);background:var(--the);color:var(--nhan);cursor:pointer}
@@ -112,6 +137,7 @@ main{padding:12px 16px 40px;max-width:760px;margin:0 auto}
     <span style="--mau:var(--xong)">Xong</span>
     <span style="--mau:var(--cho)">Chờ duyệt</span>
     <span style="--mau:var(--ray)">Chưa làm</span>
+    <b>Bấm vào dòng có dấu ▾ để xem mã chưa xong</b>
   </div>
   <div id="ds"></div>
   <section id="cd" hidden>
@@ -314,10 +340,85 @@ main{padding:12px 16px 40px;max-width:760px;margin:0 auto}
           c4.style.color = mau(h.xong, h.can);
           r.appendChild(c1); r.appendChild(c2); r.appendChild(ray); r.appendChild(c4);
           the.appendChild(r);
+          if (h.ct) ganChiTiet(r, h);
         });
         khung.appendChild(the);
       });
     }
+  }
+
+  // ======== MÃ CHƯA XONG CỦA 1 HỒ SƠ (bấm thanh) ========
+  function the_(ten, lop, t) {
+    var e = document.createElement(ten);
+    if (lop) e.className = lop;
+    if (t != null) e.textContent = t;
+    return e;
+  }
+  function ganChiTiet(r, h) {
+    var o = null;
+    r.classList.add("bam");
+    r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-expanded", "false");
+    r.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); r.onclick(); } };
+    r.onclick = function () {
+      var mo = !r.classList.contains("mo");
+      r.classList.toggle("mo", mo);
+      r.setAttribute("aria-expanded", mo ? "true" : "false");
+      if (!mo) { if (o) o.hidden = true; return; }
+      if (o) { o.hidden = false; return; }
+      o = the_("div", "ct");
+      r.parentNode.insertBefore(o, r.nextSibling);
+      nap();
+    };
+    function nap() {
+      o.innerHTML = "";
+      o.appendChild(the_("div", "tom", "Đang tải…"));
+      tai(b64(h.ct)).then(function (nd) { veChiTiet(o, nd, h); }).catch(function (e) {
+        o.innerHTML = "";
+        o.appendChild(the_("div", "tom", e.message === "CHUA_CO"
+          ? "Số liệu vừa được cập nhật. Tải lại trang để xem danh sách mới."
+          : "Không tải được danh sách mã (" + e.message + "). Kiểm tra mạng rồi thử lại."));
+        var b = the_("button", "nut", e.message === "CHUA_CO" ? "TẢI LẠI TRANG" : "THỬ LẠI"); b.type = "button";
+        b.onclick = e.message === "CHUA_CO" ? function () { location.reload(); } : nap;
+        o.appendChild(b);
+      });
+    }
+  }
+  function veChiTiet(o, nd, h) {
+    var dv = h.nhom ? " thanh" : "", soDong = 0, tongCon = 0, tongCho = 0;
+    nd.d.forEach(function (g) { g[2].forEach(function (x) { soDong++; tongCon += x[2] - x[3]; tongCho += x[4]; }); });
+    o.innerHTML = "";
+    var tom = the_("div", "tom", "CHƯA XONG " + nghin(soDong) + "/" + nghin(nd.n) + " mã · còn " + nghin(tongCon) + dv);
+    if (tongCho) tom.appendChild(the_("span", "", "Trong đó " + nghin(tongCho) + " đã báo cáo, đang chờ tổ trưởng duyệt"));
+    o.appendChild(tom);
+    var moHet = soDong <= 40 || nd.d.length === 1;       // hồ sơ nhiều mã: chỉ hiện tên profile, bấm mới mở bảng
+    nd.d.forEach(function (g) {
+      var con = 0, dt = document.createElement("details");
+      g[2].forEach(function (x) { con += x[2] - x[3]; });
+      var s = the_("summary", "", (g[0] || "?") + (g[1] && g[0].indexOf(g[1]) < 0 ? " · " + g[1] : ""));
+      s.appendChild(the_("span", "", " — " + (h.nhom ? "" : nghin(g[2].length) + " mã, ") + "còn " + nghin(con) + dv));
+      dt.appendChild(s);
+      var daVe = false;
+      function bang() {
+        if (daVe) return;
+        daVe = true;
+        var tb = the_("table"), d = the_("thead"), tr = the_("tr"), bd = the_("tbody");
+        (h.nhom ? ["DÀI (mm)", "CẦN", "ĐÃ SOẠN", "CÒN"] : [h.to === "CẮT" ? "GÓC CẮT" : "MÃ", "KT", "CẦN", "ĐÃ DUYỆT", "CHỜ", "CÒN"]).forEach(function (t, i) {
+          tr.appendChild(the_("th", i ? "" : "m", t));
+        });
+        d.appendChild(tr); tb.appendChild(d); tb.appendChild(bd);
+        g[2].forEach(function (x) {
+          var c = x[2] - x[3], t = the_("tr", x[4] >= c ? "du" : "");
+          (h.nhom ? [x[1], x[2], x[3], c] : [x[0] || "?", x[1], x[2], x[3], x[4] || "", c]).forEach(function (v, i, ds) {
+            t.appendChild(the_("td", i ? (i === ds.length - 1 ? "con" : "") : "m", String(v)));
+          });
+          bd.appendChild(t);
+        });
+        dt.appendChild(tb);
+      }
+      dt.ontoggle = function () { if (dt.open) bang(); };
+      if (moHet) { bang(); dt.open = true; }
+      o.appendChild(dt);
+    });
   }
 
   // ======== PHẦN CHỜ DUYỆT CỦA TỔ (QR DUYỆT TỔ + PIN) ========
